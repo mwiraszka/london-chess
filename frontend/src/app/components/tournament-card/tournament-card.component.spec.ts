@@ -104,6 +104,30 @@ describe('TournamentCardComponent', () => {
     expect(registerButton()).toBeNull();
   });
 
+  it('should mark a tournament under way once registration is over', () => {
+    render({
+      date: '2026-10-06',
+      endDate: '2026-10-20',
+      registrationOpens: at(-9 * DAY),
+      registrationCloses: at(-DAY),
+    });
+
+    expect(textOf('.card__in-progress ea-badge')).toBe('Inprogress');
+    expect(query(fixture.debugElement, '.card__status')).toBeNull();
+  });
+
+  it('should keep offering to register on the first day while registration is open', () => {
+    render({
+      date: '2026-10-06',
+      endDate: '2026-10-20',
+      registrationOpens: at(-9 * DAY),
+      registrationCloses: at(DAY),
+    });
+
+    expect(query(fixture.debugElement, '.card__in-progress')).toBeNull();
+    expect(registerButton()).toBeTruthy();
+  });
+
   it('should leave out registration for a tournament that takes none online', () => {
     render({ registrationOpens: null, registrationCloses: null });
 
