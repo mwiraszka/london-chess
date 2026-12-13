@@ -1,6 +1,6 @@
 {
   "name": "london-chess",
-  "version": "6.11.1",
+  "version": "6.12.0",
   "description": "London Chess Club monorepo: Angular frontend + Node/Express backend",
   "author": "Michal Wiraszka",
   "license": "MIT",
