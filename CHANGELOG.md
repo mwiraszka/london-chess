@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Mark a tournament that has started as in progress on the home page, instead of showing its registration as closed
 - Update the New Hamburg Chess Club's schedule and the Woodstock Chess Club's location
 - Update third-party packages
 
