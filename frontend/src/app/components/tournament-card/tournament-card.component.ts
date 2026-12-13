@@ -1,4 +1,5 @@
 import {
+  BadgeComponent,
   ButtonLinkComponent,
   CardComponent,
   DividerComponent,
@@ -12,9 +13,17 @@ import { RouterLink } from '@angular/router';
 
 import { CountdownComponent } from '@app/components/countdown/countdown.component';
 import { TextSkeletonComponent } from '@app/components/text-skeleton/text-skeleton.component';
-import { TOURNAMENT_FORMAT_LABELS } from '@app/constants/tournaments';
+import {
+  TOURNAMENT_FORMAT_LABELS,
+  TOURNAMENT_TIMING_BADGES,
+} from '@app/constants/tournaments';
 import { IsoDate, RegistrationStatus, TournamentSummary } from '@app/models';
-import { SECOND_TICKS, formatDateRange, registrationStatus } from '@app/utils';
+import {
+  SECOND_TICKS,
+  formatDateRange,
+  registrationStatus,
+  tournamentTiming,
+} from '@app/utils';
 
 interface CardRegistration {
   status: Exclude<RegistrationStatus, 'none'>;
@@ -31,13 +40,15 @@ const REGISTRATION_LABELS: Record<CardRegistration['status'], string> = {
 
 /**
  * A tournament still to come: its name, its details, and where its online registration
- * stands, counted down to the second.
+ * stands, counted down to the second. Once it is under way and registration is over, it
+ * is marked as in progress instead.
  */
 @Component({
   selector: 'lcc-tournament-card',
   templateUrl: './tournament-card.component.html',
   styleUrl: './tournament-card.component.scss',
   imports: [
+    BadgeComponent,
     ButtonLinkComponent,
     CardComponent,
     CountdownComponent,
@@ -54,6 +65,17 @@ export class TournamentCardComponent {
 
   private readonly now = toSignal(SECOND_TICKS.pipe(map(() => new Date())), {
     initialValue: new Date(),
+  });
+
+  protected readonly inProgressBadge = TOURNAMENT_TIMING_BADGES['in-progress'];
+
+  protected readonly isInProgress = computed<boolean>(() => {
+    const summary = this.summary();
+    return (
+      !!summary &&
+      registrationStatus(summary, this.now()) === 'closed' &&
+      tournamentTiming(summary) === 'in-progress'
+    );
   });
 
   protected readonly details = computed<string[]>(() => {

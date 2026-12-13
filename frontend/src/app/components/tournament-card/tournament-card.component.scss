@@ -75,6 +75,26 @@ ea-card {
   visibility: hidden;
 }
 
+// Stands where the registration label and status would, a hidden copy of them holding
+// their height so the card is as tall as the others
+.card__in-progress {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.card__in-progress-sizer {
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 // The countdown's own line, so the card is as tall whether it counts down or has closed
 .card__closed {
   font-size: 20px;

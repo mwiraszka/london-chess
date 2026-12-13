@@ -35,8 +35,7 @@ export const REGIONAL_CLUBS: Club[] = [
     addressLine1: 'New Hamburg Library',
     addressLine2: '145 Huron Street',
     addressLine3: 'New Hamburg, ON N3A 1K1',
-    scheduleText:
-      'September–December 2025\nTuesdays, 6:00pm–7:45pm\nSaturdays, 12:00pm–1:45pm',
+    scheduleText: 'Saturdays, 12:00pm–1:45pm',
     email: 'nhchessclub@proton.me',
   },
   {
@@ -89,7 +88,7 @@ export const REGIONAL_CLUBS: Club[] = [
     name: 'Woodstock Chess Club',
     mapUrl: 'https://maps.app.goo.gl/ekgqAH1DwfkdnS4e8',
     location: { lat: 43.1317485, lng: -80.758693 },
-    addressLine1: 'Woodstock Public Library',
+    addressLine1: 'Woodstock Public Library - 2nd Floor',
     addressLine2: '445 Hunter Street',
     addressLine3: 'Woodstock, ON N4S 4G7',
     scheduleText: 'January 5–June 29, 2027\nTuesdays, 6:00pm–8:00pm',

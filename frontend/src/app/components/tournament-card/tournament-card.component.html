@@ -16,7 +16,27 @@
         </span>
       </p>
 
-      @if (registration(); as registration) {
+      @if (isInProgress()) {
+        <ea-divider class="card__divider" />
+        <div class="card__in-progress">
+          <ea-badge
+            size="sm"
+            [variant]="inProgressBadge.variant">
+            {{ inProgressBadge.label }}
+          </ea-badge>
+          <div
+            class="card__in-progress-sizer"
+            aria-hidden="true">
+            <p class="card__label">Registration</p>
+            <a
+              eaButtonLink
+              class="register-button"
+              size="sm">
+              Register
+            </a>
+          </div>
+        </div>
+      } @else if (registration(); as registration) {
         <ea-divider class="card__divider" />
         <p class="card__label">{{ registration.label }}</p>
         <div class="card__status">
