@@ -65,8 +65,8 @@ importers:
         specifier: 6.50.4
         version: 6.50.4(bufferutil@4.1.0)(react@19.2.7)(typescript@6.0.3)(utf-8-validate@6.0.6)(zod@4.6.7)
       '@eagami/ui':
-        specifier: 5.108.0
-        version: 5.108.0(edd6ae14baa43f874543747c64ff3832)
+        specifier: 5.109.1
+        version: 5.109.1(edd6ae14baa43f874543747c64ff3832)
       '@googlemaps/js-api-loader':
         specifier: 2.1.3
         version: 2.1.3
@@ -614,10 +614,10 @@ packages:
         integrity: sha512-z6e5XDw6EF06RqkeyEa+qD0dZ2ZbLci99vx3zwDY//XO8X7166tqKJrR2XlQnzVmtcUuJtCd5fCvr9Cu6zzX7w==,
       }
 
-  '@eagami/ui@5.108.0':
+  '@eagami/ui@5.109.1':
     resolution:
       {
-        integrity: sha512-nBKYTJ/+UKz8wqpwkM8PZs+7odv7nXhoQmVEX0dJhst9i6uU9JtNCEl+BMGXBCnPRu8ZCv/yP+5i45fWkFdujw==,
+        integrity: sha512-USnX0gWZ+bb8Y6Bh2jJsXgmVvWL3lEKeC7KMtfy52apSAdE0K4B2GAN/eeo1yHPTgzA7W0NLRwl6dcoWrawojQ==,
       }
     engines: { node: '>=20' }
     peerDependencies:
@@ -6323,7 +6323,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@eagami/ui@5.108.0(edd6ae14baa43f874543747c64ff3832)':
+  '@eagami/ui@5.109.1(edd6ae14baa43f874543747c64ff3832)':
     dependencies:
       '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2)
       '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.3)
