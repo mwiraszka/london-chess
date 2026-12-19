@@ -19,6 +19,7 @@ const LOOKUP_TIMEOUT_MS = 5000;
 const REFUSAL_EXCERPT_LENGTH = 300;
 // Chess.com turns away requests that do not say who is asking
 const USER_AGENT = 'London Chess Club (https://londonchess.ca)';
+const TOO_MANY_REQUESTS = 429;
 
 type HandleField = 'chessComUsername' | 'lichessUsername' | 'fideId' | 'cfcId';
 
@@ -151,8 +152,8 @@ async function lookUp(
     return { ...(await LOOKUPS[platform](handle)), handle };
   } catch (error) {
     const message = `Unable to look up the ${platform} ratings of ${handle}`;
-    if (isTimeout(error)) {
-      logTimeout(message, error, platform);
+    if (isTransient(error)) {
+      logTransient(message, error, platform);
     } else {
       report(message, error, { platform });
     }
@@ -285,9 +286,19 @@ async function fetchText(url: string, accept: string): Promise<string | null> {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, REFUSAL_EXCERPT_LENGTH);
-    throw new Error(`${url} answered ${response.status}: ${excerpt}`);
+    throw new RefusalError(url, response.status, excerpt);
   }
   return response.text();
+}
+
+class RefusalError extends Error {
+  constructor(
+    url: string,
+    readonly status: number,
+    excerpt: string,
+  ) {
+    super(`${url} answered ${status}: ${excerpt}`);
+  }
 }
 
 // Sites record an unrated time control as zero, as well as leaving it out
@@ -309,13 +320,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isTimeout(error: unknown): boolean {
+// Chess.com documents a 429 as its answer to requests made in parallel, as several
+// profiles opened at once make them
+function isTransient(error: unknown): boolean {
+  if (error instanceof RefusalError) {
+    return error.status === TOO_MANY_REQUESTS || error.status >= 500;
+  }
   return error instanceof Error && error.name === 'TimeoutError';
 }
 
-// These sites go quiet now and then, and the next refresh tries them again, so a slow
-// answer is a log to read for a trend rather than an issue to act on
-function logTimeout(message: string, error: unknown, platform: RatingPlatform): void {
+// These sites go quiet, fall over or turn away a burst of requests now and then, and the
+// next refresh tries them again, so such an answer is a log to read for a trend rather
+// than an issue to act on
+function logTransient(message: string, error: unknown, platform: RatingPlatform): void {
   console.warn(`[LCC] ${message}: ${error}`);
   Sentry.logger.warn(message, { platform });
 }

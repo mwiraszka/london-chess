@@ -270,7 +270,7 @@ describe('external ratings service', () => {
     });
 
     it('should keep what an unreachable site last gave for the same handle, and leave a new one to be looked up again', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       answerWith({
         ...ANSWERS,
         'https://lichess.org/api/user/jane_doe': json({}, 503),
@@ -298,7 +298,7 @@ describe('external ratings service', () => {
       });
       expect(saved.externalRatings?.lookups.fide).toBeUndefined();
       expect(hasUnlookedHandles(saved)).toBe(true);
-      expect(console.error).toHaveBeenCalledTimes(2);
+      expect(console.warn).toHaveBeenCalledTimes(2);
     });
 
     it("should report the start of a site's refusal, which says why it turned the lookup away", async () => {
@@ -358,6 +358,31 @@ describe('external ratings service', () => {
       expect(warn).toHaveBeenCalledWith('Unable to look up the fide ratings of 2600123', {
         platform: 'fide',
       });
+      expect(captureException).not.toHaveBeenCalled();
+    });
+
+    it('should log a site that is down or turns away a burst of requests, without raising an error', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      answerWith({
+        ...ANSWERS,
+        'https://api.chess.com/pub/player/janedoe/stats': html(
+          '<title>429</title>429 Too Many Requests',
+          429,
+        ),
+        'https://lichess.org/api/user/jane_doe': html('503 Service Unavailable', 503),
+      });
+      const member = await memberWithHandles();
+
+      await refreshExternalRatings(member);
+
+      expect(warn).toHaveBeenCalledWith(
+        'Unable to look up the chessCom ratings of JaneDoe',
+        { platform: 'chessCom' },
+      );
+      expect(warn).toHaveBeenCalledWith(
+        'Unable to look up the lichess ratings of jane_doe',
+        { platform: 'lichess' },
+      );
       expect(captureException).not.toHaveBeenCalled();
     });
 

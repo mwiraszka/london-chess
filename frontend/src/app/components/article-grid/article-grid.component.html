@@ -68,14 +68,16 @@
               height="100%" />
           </div>
         } @else {
-          <p
-            class="article-preview lcc-truncate-max-5-lines"
-            [innerHTML]="
-              row.article.body
-                | summarizeArticle: row.article.title.startsWith('Blitz')
-                | highlight: options()?.search
-            ">
-          </p>
+          <div class="article-preview">
+            <p
+              class="article-preview-text lcc-truncate-max-5-lines"
+              [innerHTML]="
+                row.article.body
+                  | summarizeArticle: row.article.title.startsWith('Blitz')
+                  | highlight: options()?.search
+              ">
+            </p>
+          </div>
           <div class="article-creation-date">
             {{ row.article.modificationInfo.dateCreated | formatDate: 'short no-time' }}
           </div>
