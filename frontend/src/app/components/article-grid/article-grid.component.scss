@@ -3,6 +3,7 @@
 $card-min-width: 205px;
 $card-max-width: 312px; // Large enough to allow smooth transition between 2 and 3 in grid layout
 $grid-gap: 8px;
+$preview-line-height: 1.3em;
 
 :host {
   display: flex;
@@ -187,17 +188,33 @@ $grid-gap: 8px;
         margin: 8px 0;
       }
 
+      // Five clamped lines tall whatever the preview's length, so cards align. The empty
+      // item's baseline holds the text's first baseline at least 1em down, so the bottom
+      // edge sits 1em above the sixth line's baseline, higher than anything on that line
+      // reaches in any font, emoji included
       .article-preview {
-        // Hardcode to keep alignment in case there are fewer than 5 lines of text
-        height: 94px;
+        overflow: hidden;
+        display: flex;
+        align-items: baseline;
+        height: 5 * $preview-line-height;
         font-size: 14px;
-        line-height: 1.3em !important;
         color: var(--color-text-primary);
+
+        &::before {
+          height: 1em;
+          content: '';
+        }
 
         ::ng-deep .result-preview-rating {
           font-size: 13px;
           color: var(--color-text-secondary);
         }
+      }
+
+      .article-preview-text {
+        flex: 1;
+        min-width: 0;
+        line-height: $preview-line-height !important;
       }
 
       .article-creation-date {
