@@ -375,6 +375,19 @@ describe('MembersTableComponent', () => {
       });
     });
 
+    it('should turn a descending column back to ascending when it is sorted again', () => {
+      render({ options: { ...options, sortBy: 'rating', sortOrder: 'desc' } });
+
+      component.onSorted({ column: '', direction: null });
+
+      expect(optionsChangeSpy).toHaveBeenCalledWith({
+        ...options,
+        sortBy: 'rating',
+        sortOrder: 'asc',
+        page: 1,
+      });
+    });
+
     it('should show the order the members are in', () => {
       const table = query(fixture.debugElement, 'ea-data-table');
 

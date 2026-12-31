@@ -311,7 +311,8 @@ export class MembersTableComponent {
 
   public onSorted({ column }: DataTableSortState): void {
     const options = this.options();
-    const sortBy = column as keyof Member;
+    // The table names no column when the one sorted descending is clicked again
+    const sortBy = (column || options.sortBy) as keyof Member;
     const sortOrder =
       options.sortBy === sortBy
         ? options.sortOrder === 'asc'
