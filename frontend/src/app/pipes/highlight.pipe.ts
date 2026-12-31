@@ -1,16 +1,14 @@
-import { Pipe, PipeTransform, inject } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Pipe, PipeTransform } from '@angular/core';
 
 /**
- * Highlight all occurrences of a search query in a piece of text.
+ * Highlight all occurrences of a search query in a piece of text. Returned as a plain string,
+ * so Angular sanitizes it wherever it is bound as HTML.
  */
 @Pipe({
   name: 'highlight',
 })
 export class HighlightPipe implements PipeTransform {
-  private readonly sanitizer = inject(DomSanitizer);
-
-  transform(value?: string | null, searchQuery?: string): SafeHtml {
+  transform(value?: string | null, searchQuery?: string): string {
     if (!value) {
       return '';
     }
@@ -26,12 +24,6 @@ export class HighlightPipe implements PipeTransform {
     const regex = new RegExp(`(${escapedSearchQuery})`, 'gi');
 
     // Replace matches with highlighted spans
-    const highlightedText = value.replace(
-      regex,
-      '<mark class="lcc-search-highlight">$1</mark>',
-    );
-
-    // Return sanitized HTML
-    return this.sanitizer.bypassSecurityTrustHtml(highlightedText);
+    return value.replace(regex, '<mark class="lcc-search-highlight">$1</mark>');
   }
 }
