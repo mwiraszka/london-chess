@@ -85,7 +85,7 @@ test.describe('tournaments', () => {
     );
     await expect(runnerUp).toContainText('3½');
 
-    await runnerUp.getByRole('link', { name: /^Drew with black against/ }).click();
+    await runnerUp.getByRole('link', { name: /: Drew with black against/ }).click();
 
     await expect(page).toHaveURL(/\/game-archives\/[0-9a-f]{24}$/);
     await expect(page.locator('main').getByRole('heading', { level: 2 })).toContainText(

@@ -7,10 +7,10 @@ import { buildPgn } from '@app/utils';
 
 import { PgnViewerComponent } from './pgn-viewer.component';
 
-// Stands in for the board, which renders a person element per player
+// Stands in for the board, which takes the place of the element it is given
 vi.mock('lichess-pgn-viewer', () => ({
-  default: vi.fn((container: HTMLElement) => {
-    container.innerHTML = `
+  default: vi.fn((mount: HTMLElement) => {
+    mount.outerHTML = `
       <div class="lpv">
         <div class="lpv__player lpv__player--top"><span class="lpv__player__person"></span></div>
         <div class="lpv__player lpv__player--bottom"><span class="lpv__player__person"></span></div>
@@ -19,6 +19,7 @@ vi.mock('lichess-pgn-viewer', () => ({
           <button class="lpv__controls__menu"></button>
           <button class="lpv__controls__goto lpv__controls__goto--next"></button>
         </div>
+        <div class="lpv__side"><div class="lpv__moves"></div></div>
       </div>`;
   }),
 }));
@@ -75,6 +76,13 @@ describe('PgnViewerComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('.lpv')).toHaveLength(
       1,
     );
+  });
+
+  it('should let the keyboard reach the moves, which scroll', () => {
+    const moves = (fixture.nativeElement as HTMLElement).querySelector('.lpv__moves')!;
+
+    expect(moves.getAttribute('aria-label')).toBe('Moves');
+    expect(moves.getAttribute('tabindex')).toBe('0');
   });
 
   describe('controls', () => {

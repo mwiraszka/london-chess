@@ -82,7 +82,7 @@ describe('EventsTableComponent', () => {
     it('should show the day and the event of each row', () => {
       const [date, entry] = queryAll(bodyRows()[1], '.ea-data-table__cell');
 
-      expect(headers()).toEqual(['Event', '']);
+      expect(headers()).toEqual(['Event', 'Details']);
       expect(textOf(query(date, '.events__date'))).toMatch(/2050$/);
       expect(textOf(query(entry, '.events__title'))).toBe(events[1].title);
       expect(textOf(query(entry, '.events__type'))).toBe('championship');

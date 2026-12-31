@@ -5,7 +5,7 @@ test.describe('game page', () => {
   test('shows the game details, the board and the moves', async ({ page }) => {
     await page.goto(`/tournaments/${CHAMPIONSHIP.number}`);
     await page
-      .getByRole('link', { name: /^Drew with black against/ })
+      .getByRole('link', { name: /: Drew with black against/ })
       .first()
       .click();
 

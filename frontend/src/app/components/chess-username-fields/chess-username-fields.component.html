@@ -1,6 +1,6 @@
 <ea-input
-  id="lichess-username-input"
   label="Lichess username"
+  [id]="'lichess-username-input'"
   [errorMessages]="lichessErrorMessages"
   [formControl]="lichessUsername()"
   [labelHelp]="lichessHelp"
@@ -8,8 +8,8 @@
   [maxLength]="20" />
 
 <ea-input
-  id="chess-com-username-input"
   label="Chess.com username"
+  [id]="'chess-com-username-input'"
   [errorMessages]="chessComErrorMessages"
   [formControl]="chessComUsername()"
   [labelHelp]="chessComHelp"

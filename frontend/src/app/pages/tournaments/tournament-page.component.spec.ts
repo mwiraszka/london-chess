@@ -201,7 +201,9 @@ describe('TournamentPageComponent', () => {
         '.ea-data-table__body .crosstable__round',
       );
 
-      expect(first.attributes['aria-label']).toBe('Won with white against Jane Smith.');
+      expect(first.attributes['aria-label']).toMatch(
+        /^W\d+: Won with white against Jane Smith\.$/,
+      );
     });
 
     it('should link a round to its game when the archive has it', () => {

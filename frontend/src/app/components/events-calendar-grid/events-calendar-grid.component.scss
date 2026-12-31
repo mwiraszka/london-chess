@@ -142,10 +142,18 @@ $skeleton-month-count: 12;
   gap: 8px;
 
   .event-indicator {
+    position: relative;
     width: 16px;
     height: 16px;
     border: 1px solid var(--lcc-indicator-border);
     border-radius: var(--radius-full);
+
+    // Widens the target to 24px without the dot growing, counted from inside its border
+    &::after {
+      position: absolute;
+      inset: -5px;
+      content: '';
+    }
 
     &:not(.no-events) {
       &.other-month {
