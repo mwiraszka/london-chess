@@ -7,7 +7,7 @@ import { Id } from '../models/core.model';
 import { CounterModel } from '../models/counter.model';
 import { MemberModel, MemberRecord } from '../models/member.model';
 import { PlayerModel } from '../models/player.model';
-import { Tournament, TournamentModel } from '../models/tournament.model';
+import { RoundResult, Tournament, TournamentModel } from '../models/tournament.model';
 import { OutgoingEmail, sendEmail, sendEmails } from '../services/email.service';
 import { refreshExternalRatings } from '../services/external-ratings.service';
 import { bearer, clerkClient } from '../testing/clerk.mock';
@@ -58,6 +58,7 @@ async function linkedMemberId(player: { _id: Types.ObjectId }): Promise<Id | nul
 async function createTournament(
   details: Partial<Tournament>,
   ratings: [member: MemberRecord, rating: number | null][],
+  round?: Pick<RoundResult, 'round' | 'outcome'>,
 ): Promise<void> {
   const players = await PlayerModel.insertMany(
     ratings.map(([member]) => ({
@@ -76,6 +77,7 @@ async function createTournament(
           rank: index + 1,
           playerId: players[index]._id.toString(),
           rating,
+          rounds: round ? [round] : [],
         })),
       },
     ],
@@ -177,12 +179,23 @@ describe('members routes', () => {
         expect(changesByName(response.body.data.items)).toEqual([['Climber', 80]]);
       });
 
-      it('should give no change to a member who played no rated tournament', async () => {
+      it('should tell a member whose rating held from one who played no rated game', async () => {
+        const level = await createMember({ lastName: 'Level', rating: '1500' });
+        const absent = await createMember({ lastName: 'Absent', rating: '1500' });
         await createMember({ lastName: 'Resting', rating: '1500' });
+        await createTournament({ number: 1, date: '2025-09-01' }, [[level, 1500]]);
+        await createTournament({ number: 2, date: '2025-10-01' }, [[absent, 1500]], {
+          round: 1,
+          outcome: 'forfeit',
+        });
 
         const response = await request(app).get('/v1/public/members');
 
-        expect(changesByName(response.body.data.items)).toEqual([['Resting', 0]]);
+        expect(Object.fromEntries(changesByName(response.body.data.items))).toEqual({
+          Level: 0,
+          Absent: null,
+          Resting: null,
+        });
       });
 
       it('should start from the first rating of a member who began unrated', async () => {
@@ -195,19 +208,23 @@ describe('members routes', () => {
         expect(changesByName(response.body.data.items)).toEqual([['Newcomer', 50]]);
       });
 
-      it('should sort by the change across pages, ranking members without one lowest', async () => {
+      it('should sort by the change across pages, leaving members without one until last', async () => {
         const up = await createMember({ lastName: 'Up', rating: '1600' });
         const down = await createMember({ lastName: 'Down', rating: '1900' });
-        await createMember({ lastName: 'Level', rating: '1700' });
-        await createMember({ lastName: 'Unrated', rating: 'unrated' });
+        const level = await createMember({ lastName: 'Level', rating: '1700' });
+        await createMember({ lastName: 'Resting', rating: '1800' });
         await createTournament({ number: 1, date: '2025-09-01' }, [
           [up, 1500],
           [down, 2005],
+          [level, 1700],
         ]);
         const path = '/v1/public/members?sortBy=ratingChange&sortOrder=desc&pageSize=2';
 
         const firstPage = await request(app).get(`${path}&page=1`);
         const secondPage = await request(app).get(`${path}&page=2`);
+        const ascending = await request(app).get(
+          '/v1/public/members?sortBy=ratingChange&sortOrder=asc',
+        );
 
         expect(changesByName(firstPage.body.data.items)).toEqual([
           ['Up', 100],
@@ -215,7 +232,13 @@ describe('members routes', () => {
         ]);
         expect(changesByName(secondPage.body.data.items)).toEqual([
           ['Down', -105],
-          ['Unrated', null],
+          ['Resting', null],
+        ]);
+        expect(changesByName(ascending.body.data.items)).toEqual([
+          ['Down', -105],
+          ['Level', 0],
+          ['Up', 100],
+          ['Resting', null],
         ]);
         expect(firstPage.body.data.filteredCount).toBe(4);
         expect(firstPage.body.data.items[0]).not.toHaveProperty('email');

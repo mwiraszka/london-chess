@@ -56,7 +56,6 @@ export interface MemberRow {
   firstName: string;
   lastName: string;
   rating: number;
-  // Null ranks lowest, as it does on the server
   ratingChange: number | null;
   peakRating: number;
   city: string;
@@ -109,6 +108,7 @@ const ACCOUNT_PLATFORMS: Partial<Record<string, RatingPlatform>> = {
 };
 
 type CellTemplate = TemplateRef<{ $implicit: MemberRow; value: unknown }>;
+type HeaderTemplate = TemplateRef<{ $implicit: DataTableColumn<MemberRow> }>;
 
 @Component({
   selector: 'lcc-members-table',
@@ -152,6 +152,8 @@ export class MembersTableComponent {
   private readonly firstNameCell = viewChild.required<CellTemplate>('firstNameCell');
   private readonly lastNameCell = viewChild.required<CellTemplate>('lastNameCell');
   private readonly ratingCell = viewChild.required<CellTemplate>('ratingCell');
+  private readonly ratingChangeHeader =
+    viewChild.required<HeaderTemplate>('ratingChangeHeader');
   private readonly ratingChangeCell =
     viewChild.required<CellTemplate>('ratingChangeCell');
   private readonly peakRatingCell = viewChild.required<CellTemplate>('peakRatingCell');
@@ -235,8 +237,11 @@ export class MembersTableComponent {
       {
         key: 'ratingChange',
         label: '12-month change',
+        // As narrow as its content, leaving the spare room to the other columns
+        width: '1%',
         sortable: true,
         align: 'right',
+        headerTemplate: this.ratingChangeHeader(),
         cellTemplate: this.ratingChangeCell(),
       },
       {

@@ -82,12 +82,13 @@ export class DataTableComponent<T extends { id: string }> {
   public readonly loadingRowCount = input(10);
   public readonly noDataText = input<string>();
   public readonly sort = input<DataTableSortState>(NO_SORT);
+  // Leaves the rows in the order given, for data the server has sorted
+  public readonly remoteSort = input(false);
   public readonly rowHref = input<(row: T) => string | null>();
   public readonly clickable = input(false);
   // Fills its container rather than sitting centred at its content's width
   public readonly fullWidth = input(false);
   public readonly layout = input<DataTableLayout>('auto');
-  // Keeps the header in view for as long as any row is
   // The admin controls of a row, opened by a right click on it
   public readonly rowControls = input<(row: T) => AdminControlsConfig | null>();
 

@@ -150,6 +150,23 @@ test.describe('members', () => {
     await expect(change('brennan')).toHaveText('+62');
     await expect(change('rowan')).toHaveText('\u221221');
     await expect(change('okafor')).toHaveText('0');
+    await expect(
+      memberRow(page, CITY_CHAMPION.firstName, CITY_CHAMPION.lastName).getByText('-', {
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    const symbolEdges = await memberRows(page)
+      .locator('.members__rating-change-icon')
+      .evaluateAll(icons =>
+        icons.map(icon => Math.round(icon.getBoundingClientRect().left)),
+      );
+    expect(symbolEdges.length).toBeGreaterThan(2);
+    expect(new Set(symbolEdges).size).toBe(1);
+
+    await heading.getByText('12M').hover();
+
+    await expect(page.getByRole('tooltip')).toHaveText('12-month change');
 
     await heading.getByRole('button').click();
 

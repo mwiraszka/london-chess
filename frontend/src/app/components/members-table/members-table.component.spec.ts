@@ -112,7 +112,7 @@ describe('MembersTableComponent', () => {
         '#',
         'Name',
         'Rating',
-        '12-month change',
+        '12M (12-month change)',
         'Peak rating',
         'City',
         'FIDE',
@@ -137,7 +137,7 @@ describe('MembersTableComponent', () => {
         '13',
         'Billy McChesserton',
         '900/5',
-        '',
+        '-',
         '900/5',
         'London',
         '',
@@ -165,7 +165,7 @@ describe('MembersTableComponent', () => {
         level: false,
       });
       expect(polgar).toEqual({ text: '0', up: false, down: false, level: true });
-      expect(mcChesserton).toEqual({ text: '', up: false, down: false, level: false });
+      expect(mcChesserton).toEqual({ text: '-', up: false, down: false, level: false });
     });
 
     it("should link each of a member's accounts to its site", () => {
@@ -279,7 +279,7 @@ describe('MembersTableComponent', () => {
         'First name',
         'Last name',
         'Rating',
-        '12-month change',
+        '12M (12-month change)',
         'Peak rating',
         'City',
         'Last updated',

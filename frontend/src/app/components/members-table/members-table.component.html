@@ -14,6 +14,7 @@
     [fullWidth]="true"
     [loading]="isLoading()"
     [loadingRowCount]="loadingRowCount()"
+    [remoteSort]="true"
     [rowHref]="rowHref"
     [sizingRows]="sizingRows()"
     [sort]="sortState()"
@@ -128,10 +129,24 @@
 </ng-template>
 
 <ng-template
+  #ratingChangeHeader
+  let-column>
+  <span
+    class="ea-data-table__header-text members__rating-change-header"
+    [eaTooltip]="column.label">
+    12M
+  </span>
+  <span class="lcc-visually-hidden">({{ column.label }})</span>
+</ng-template>
+
+<ng-template
   #ratingChangeCell
   let-row>
-  @if (row.ratingChange !== null) {
-    <span class="members__rating-change">
+  <span class="members__rating-change">
+    @if (row.ratingChange === null) {
+      <span class="members__rating-change-none">-</span>
+      <span class="members__rating-change-value"></span>
+    } @else {
       @if (row.ratingChange > 0) {
         <ea-icon-triangle
           class="members__rating-change-icon members__rating-change-icon--up" />
@@ -143,9 +158,11 @@
           class="members__rating-change-icon members__rating-change-icon--level"
           [strokeWidth]="5" />
       }
-      {{ formatRatingChange(row.ratingChange) }}
-    </span>
-  }
+      <span class="members__rating-change-value">
+        {{ formatRatingChange(row.ratingChange) }}
+      </span>
+    }
+  </span>
 </ng-template>
 
 <ng-template
