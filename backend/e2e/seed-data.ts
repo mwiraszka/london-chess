@@ -65,6 +65,8 @@ export interface SeedSection {
   // Strongest first: each player beats everyone below them, bar the listed draws
   playerKeys: string[];
   draws: [string, string][];
+  // The rating each player started with, or a made-up one by rank
+  ratings?: Record<string, number>;
   // Archive section of the section's games, when they are archived
   gameArchiveSection?: string;
 }
@@ -373,6 +375,32 @@ export const MATCH: SeedTournament = {
 };
 
 export const TOURNAMENTS: SeedTournament[] = [CHAMPIONSHIP, BLITZ, RAPID, MATCH];
+
+// Held two months before the suite runs, so its players have a rating to compare with
+// their current one: one has gained, one has lost and one is level
+export const RECENT = {
+  tournament: {
+    number: 106,
+    name: 'Club Ladder',
+    subtitle: '',
+    endDate: null,
+    format: 'round-robin',
+    timeControl: 'G60+10',
+    isRated: true,
+    gameArchiveTournament: null,
+    sections: [
+      {
+        name: '',
+        ratingBand: '',
+        roundCount: 3,
+        playerKeys: ['brennan', 'rowan', 'okafor', 'fitch'],
+        draws: [],
+        ratings: { brennan: 1926, rowan: 1811, okafor: 1655, fitch: 1480 },
+      },
+    ],
+  } satisfies Omit<SeedTournament, 'date'>,
+  daysFromNow: -60,
+};
 
 // Held a month after the suite runs, with registration open until the evening before
 export const UPCOMING = {

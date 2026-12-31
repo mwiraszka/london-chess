@@ -128,6 +128,27 @@
 </ng-template>
 
 <ng-template
+  #ratingChangeCell
+  let-row>
+  @if (row.ratingChange !== null) {
+    <span class="members__rating-change">
+      @if (row.ratingChange > 0) {
+        <ea-icon-triangle
+          class="members__rating-change-icon members__rating-change-icon--up" />
+      } @else if (row.ratingChange < 0) {
+        <ea-icon-triangle
+          class="members__rating-change-icon members__rating-change-icon--down" />
+      } @else {
+        <ea-icon-minus
+          class="members__rating-change-icon members__rating-change-icon--level"
+          [strokeWidth]="5" />
+      }
+      {{ formatRatingChange(row.ratingChange) }}
+    </span>
+  }
+</ng-template>
+
+<ng-template
   #peakRatingCell
   let-row>
   {{ row.member.peakRating | ratingLabel }}

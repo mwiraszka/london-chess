@@ -112,6 +112,7 @@ describe('MembersTableComponent', () => {
         '#',
         'Name',
         'Rating',
+        '12-month change',
         'Peak rating',
         'City',
         'FIDE',
@@ -136,6 +137,7 @@ describe('MembersTableComponent', () => {
         '13',
         'Billy McChesserton',
         '900/5',
+        '',
         '900/5',
         'London',
         '',
@@ -143,6 +145,27 @@ describe('MembersTableComponent', () => {
         '',
         '',
       ]);
+    });
+
+    it('should show how each rating moved, marked by its direction', () => {
+      const changeOf = (row: DebugElement) => ({
+        text: cellTexts(row)[3],
+        up: !!query(row, '.members__rating-change-icon--up'),
+        down: !!query(row, '.members__rating-change-icon--down'),
+        level: !!query(row, '.members__rating-change-icon--level'),
+      });
+
+      const [carlsen, , mcChesserton, nakamura, polgar] = bodyRows().map(changeOf);
+
+      expect(carlsen).toEqual({ text: '+40', up: true, down: false, level: false });
+      expect(nakamura).toEqual({
+        text: '\u221212',
+        up: false,
+        down: true,
+        level: false,
+      });
+      expect(polgar).toEqual({ text: '0', up: false, down: false, level: true });
+      expect(mcChesserton).toEqual({ text: '', up: false, down: false, level: false });
     });
 
     it("should link each of a member's accounts to its site", () => {
@@ -256,6 +279,7 @@ describe('MembersTableComponent', () => {
         'First name',
         'Last name',
         'Rating',
+        '12-month change',
         'Peak rating',
         'City',
         'Last updated',
@@ -270,13 +294,13 @@ describe('MembersTableComponent', () => {
         'Chess.com',
       ]);
       expect(cellTexts(bodyRows()[0]).slice(1, 4)).toEqual(['Magnus', 'Carlsen', '2850']);
-      expect(cellTexts(bodyRows()[0]).slice(12)).toEqual([
+      expect(cellTexts(bodyRows()[0]).slice(13)).toEqual([
         '1503014',
         '',
         'DrNykterstein',
         'magnuscarlsen',
       ]);
-      expect(cellTexts(bodyRows()[0]).slice(7, 12)).toEqual([
+      expect(cellTexts(bodyRows()[0]).slice(8, 13)).toEqual([
         '1990',
         'magnus.carlsen@example.com',
         '555-123-4567',
@@ -290,7 +314,7 @@ describe('MembersTableComponent', () => {
     });
 
     it('should leave the account opened blank for a member whose account date is not known', () => {
-      expect(cellTexts(bodyRows()[1])[11]).toBe('');
+      expect(cellTexts(bodyRows()[1])[12]).toBe('');
     });
 
     it('should link a member with a profile to it by row, as for the public', () => {
@@ -330,7 +354,7 @@ describe('MembersTableComponent', () => {
       render({ isAdmin: true, isSafeMode: true });
 
       const notice = query(fixture.debugElement, 'lcc-safe-mode-notice');
-      expect(headers()).toHaveLength(9);
+      expect(headers()).toHaveLength(10);
       expect(notice).toBeTruthy();
     });
 
@@ -359,6 +383,17 @@ describe('MembersTableComponent', () => {
       expect(optionsChangeSpy).toHaveBeenNthCalledWith(2, {
         ...options,
         sortBy: 'rating',
+        sortOrder: 'desc',
+        page: 1,
+      });
+    });
+
+    it('should put the biggest rise first when the change in rating is first sorted', () => {
+      component.onSorted({ column: 'ratingChange', direction: 'asc' });
+
+      expect(optionsChangeSpy).toHaveBeenCalledWith({
+        ...options,
+        sortBy: 'ratingChange',
         sortOrder: 'desc',
         page: 1,
       });
@@ -421,7 +456,7 @@ describe('MembersTableComponent', () => {
       render({ members: [], isLoading: true });
 
       expect(bodyRows()).toHaveLength(10);
-      expect(queryAll(bodyRows()[0], '.ea-data-table__placeholder')).toHaveLength(9);
+      expect(queryAll(bodyRows()[0], '.ea-data-table__placeholder')).toHaveLength(10);
     });
 
     it('should show placeholders in place of the members already loaded', () => {

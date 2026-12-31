@@ -37,6 +37,9 @@ export interface AdminMember extends PublicMember {
   accountOpened: IsoDate | null;
 }
 
+// A list of members also gives each one's change in rating over the past twelve months
+export type Listed<T extends PublicMember> = T & { ratingChange: number | null };
+
 // A profile page is public, so it shows years rather than full dates
 export interface PublicProfile extends PublicMember {
   yearOfBirth: string;

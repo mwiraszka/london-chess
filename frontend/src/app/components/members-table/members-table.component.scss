@@ -40,6 +40,38 @@
   max-width: var(--lcc-width--narrow);
 }
 
+// Every digit takes the same width, so the figures line up under each other
+.members__rating-change {
+  font-variant-numeric: tabular-nums;
+}
+
+.members__rating-change-icon {
+  @include icon-size(12px);
+
+  vertical-align: middle;
+}
+
+.members__rating-change-icon--up {
+  color: var(--lcc-rating-up);
+}
+
+.members__rating-change-icon--down {
+  color: var(--lcc-rating-down);
+  transform: rotate(180deg);
+}
+
+.members__rating-change-icon--level {
+  color: var(--lcc-rating-level);
+}
+
+// The library's triangle is only an outline
+.members__rating-change-icon--up,
+.members__rating-change-icon--down {
+  ::ng-deep path {
+    fill: currentColor;
+  }
+}
+
 // An inactive member reads in italics with an asterisk after the name
 .members__name--inactive {
   font-style: italic;

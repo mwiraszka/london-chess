@@ -7,6 +7,7 @@ import { Id } from '../models/core.model';
 import { CounterModel } from '../models/counter.model';
 import { MemberModel, MemberRecord } from '../models/member.model';
 import { PlayerModel } from '../models/player.model';
+import { Tournament, TournamentModel } from '../models/tournament.model';
 import { OutgoingEmail, sendEmail, sendEmails } from '../services/email.service';
 import { refreshExternalRatings } from '../services/external-ratings.service';
 import { bearer, clerkClient } from '../testing/clerk.mock';
@@ -21,7 +22,7 @@ import {
   startMemberNumbers,
 } from '../testing/fixtures';
 import { INSERTION_ORDER, TIED_IDS, idsPageByPage } from '../testing/paging';
-import { AdminMember, PublicMember } from '../util/member-responses.util';
+import { AdminMember, Listed, PublicMember } from '../util/member-responses.util';
 
 vi.mock('@clerk/backend', () => import('../testing/clerk.mock.js'));
 vi.mock('../services/clerk.service', () => import('../testing/clerk.mock.js'));
@@ -51,6 +52,35 @@ function clerkError(code: string, longMessage: string): ClerkAPIResponseError {
 
 async function linkedMemberId(player: { _id: Types.ObjectId }): Promise<Id | null> {
   return (await PlayerModel.findById(player._id).lean())?.memberId ?? null;
+}
+
+// Ratings are those each member entered with, null when unrated
+async function createTournament(
+  details: Partial<Tournament>,
+  ratings: [member: MemberRecord, rating: number | null][],
+): Promise<void> {
+  const players = await PlayerModel.insertMany(
+    ratings.map(([member]) => ({
+      lastName: member.lastName,
+      memberId: member._id.toString(),
+    })),
+  );
+  await TournamentModel.create({
+    name: 'Club Swiss',
+    format: 'swiss',
+    isRated: true,
+    sections: [
+      {
+        roundCount: 1,
+        entries: ratings.map(([, rating], index) => ({
+          rank: index + 1,
+          playerId: players[index]._id.toString(),
+          rating,
+        })),
+      },
+    ],
+    ...details,
+  });
 }
 
 describe('members routes', () => {
@@ -120,6 +150,88 @@ describe('members routes', () => {
       const ids = await idsPageByPage('/v1/public/members?sortBy=city&sortOrder=asc');
 
       expect(ids).toEqual(TIED_IDS.map(String));
+    });
+
+    describe('the change in rating over the past twelve months', () => {
+      const changesByName = (members: Listed<PublicMember>[]) =>
+        members.map(({ lastName, ratingChange }) => [lastName, ratingChange]);
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-06-15T16:00:00.000Z'));
+      });
+
+      it('should compare with the rating a member took into the first rated tournament to end since', async () => {
+        const climber = await createMember({ lastName: 'Climber', rating: '1580' });
+        await createTournament({ number: 1, date: '2025-05-01' }, [[climber, 1300]]);
+        await createTournament({ number: 2, date: '2025-06-01', endDate: '2025-06-29' }, [
+          [climber, 1500],
+        ]);
+        await createTournament({ number: 3, date: '2025-05-20', isRated: false }, [
+          [climber, 1400],
+        ]);
+        await createTournament({ number: 4, date: '2026-02-01' }, [[climber, 1540]]);
+
+        const response = await request(app).get('/v1/public/members');
+
+        expect(changesByName(response.body.data.items)).toEqual([['Climber', 80]]);
+      });
+
+      it('should give no change to a member who played no rated tournament', async () => {
+        await createMember({ lastName: 'Resting', rating: '1500' });
+
+        const response = await request(app).get('/v1/public/members');
+
+        expect(changesByName(response.body.data.items)).toEqual([['Resting', 0]]);
+      });
+
+      it('should start from the first rating of a member who began unrated', async () => {
+        const newcomer = await createMember({ lastName: 'Newcomer', rating: '1250/9' });
+        await createTournament({ number: 1, date: '2025-09-01' }, [[newcomer, null]]);
+        await createTournament({ number: 2, date: '2025-10-01' }, [[newcomer, 1200]]);
+
+        const response = await request(app).get('/v1/public/members');
+
+        expect(changesByName(response.body.data.items)).toEqual([['Newcomer', 50]]);
+      });
+
+      it('should sort by the change across pages, ranking members without one lowest', async () => {
+        const up = await createMember({ lastName: 'Up', rating: '1600' });
+        const down = await createMember({ lastName: 'Down', rating: '1900' });
+        await createMember({ lastName: 'Level', rating: '1700' });
+        await createMember({ lastName: 'Unrated', rating: 'unrated' });
+        await createTournament({ number: 1, date: '2025-09-01' }, [
+          [up, 1500],
+          [down, 2005],
+        ]);
+        const path = '/v1/public/members?sortBy=ratingChange&sortOrder=desc&pageSize=2';
+
+        const firstPage = await request(app).get(`${path}&page=1`);
+        const secondPage = await request(app).get(`${path}&page=2`);
+
+        expect(changesByName(firstPage.body.data.items)).toEqual([
+          ['Up', 100],
+          ['Level', 0],
+        ]);
+        expect(changesByName(secondPage.body.data.items)).toEqual([
+          ['Down', -105],
+          ['Unrated', null],
+        ]);
+        expect(firstPage.body.data.filteredCount).toBe(4);
+        expect(firstPage.body.data.items[0]).not.toHaveProperty('email');
+      });
+
+      it('should page through members who share a change once each, in one order', async () => {
+        for (const _id of INSERTION_ORDER) {
+          await createMember({ _id });
+        }
+
+        const ids = await idsPageByPage(
+          '/v1/public/members?sortBy=ratingChange&sortOrder=desc',
+        );
+
+        expect(ids).toEqual([...TIED_IDS].reverse().map(String));
+      });
     });
 
     it('should leave out inactive members when asked', async () => {

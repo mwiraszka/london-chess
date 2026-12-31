@@ -134,6 +134,11 @@ $event-colours: (
   // The chessboard
   --lcc-board: hsl(34 44% 69%);
 
+  // How a member's rating has moved
+  --lcc-rating-up: var(--color-success-default);
+  --lcc-rating-down: var(--color-error-default);
+  --lcc-rating-level: hsl(45 93% 47%);
+
   // The two members a head-to-head compares, in the chart palette's blue and red, which
   // stay apart for colour-blind readers in either theme, and the grey between them
   --lcc-head-to-head-first: var(--color-chart-1);
@@ -215,6 +220,10 @@ $event-colours: (
   }
 
   --lcc-today: hsl(0 44% 47%);
+
+  --lcc-rating-up: var(--color-success-500);
+  --lcc-rating-down: var(--color-error-500);
+  --lcc-rating-level: hsl(48 96% 53%);
 
   --lcc-head-to-head-draw: var(--color-neutral-400);
 

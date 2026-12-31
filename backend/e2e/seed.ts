@@ -26,6 +26,7 @@ import {
   OTHER_MEMBERS,
   PLAYERS,
   PROFILE_MEMBER,
+  RECENT,
   RIVAL_MEMBER,
   SeedGame,
   SeedMember,
@@ -214,8 +215,12 @@ async function seedGames(playerIds: Map<string, string>): Promise<void> {
 }
 
 async function seedTournaments(playerIds: Map<string, string>): Promise<void> {
+  const recent: SeedTournament = {
+    ...RECENT.tournament,
+    date: clubEvening(RECENT.daysFromNow).toISOString().slice(0, 10),
+  };
   await TournamentModel.insertMany(
-    TOURNAMENTS.map(tournament => ({
+    [recent, ...TOURNAMENTS].map(tournament => ({
       number: tournament.number,
       name: tournament.name,
       subtitle: tournament.subtitle,
@@ -239,7 +244,9 @@ async function seedTournaments(playerIds: Map<string, string>): Promise<void> {
           entries: rows.map(row => ({
             rank: row.rank,
             playerId: playerIds.get(row.playerKey)!,
-            rating: 1400 + (section.playerKeys.length - row.rank) * 90,
+            rating:
+              section.ratings?.[row.playerKey] ??
+              1400 + (section.playerKeys.length - row.rank) * 90,
             provisionalGames: null,
             performanceRating: tournament.isRated ? 1500 + row.score * 100 : null,
             score: row.score,

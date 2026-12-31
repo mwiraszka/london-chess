@@ -25,6 +25,9 @@ export interface Member {
   isActive: boolean;
   isAdmin?: boolean;
   dateJoined: IsoDate;
+  // Sent only with a list of members: the change in rating over the past twelve months, or
+  // null for a member without two ratings to compare
+  ratingChange?: number | null;
   // Sent only with a profile page lookup or to admins
   yearJoined?: string;
   showYearOfBirth?: boolean;

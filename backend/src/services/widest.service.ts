@@ -6,6 +6,7 @@ import { MemberModel } from '../models/member.model';
 import { PlayerModel, PlayerRecord } from '../models/player.model';
 import { isUnratedExpression } from '../util/rating.util';
 import { resolvePlayers } from './games.service';
+import { YearAgoRatings, widestRatingChangeIds } from './rating-changes.service';
 
 // A few candidates per column, since text is only as wide as its font renders it
 const CANDIDATES = 3;
@@ -108,6 +109,7 @@ export async function widestEventIds(): Promise<Types.ObjectId[]> {
 
 export async function widestMemberIds(
   scope: 'public' | 'admin',
+  yearAgoRatings: YearAgoRatings,
 ): Promise<Types.ObjectId[]> {
   const adminColumns =
     scope === 'admin'
@@ -126,6 +128,7 @@ export async function widestMemberIds(
     longest(members, '$lastName'),
     longest(members, shownRating('$rating')),
     longest(members, shownRating('$peakRating')),
+    widestRatingChangeIds(yearAgoRatings),
     longest(members, '$city'),
     longest(members, '$fideId'),
     longest(members, '$cfcId'),
