@@ -58,7 +58,7 @@ async function linkedMemberId(player: { _id: Types.ObjectId }): Promise<Id | nul
 async function createTournament(
   details: Partial<Tournament>,
   ratings: [member: MemberRecord, rating: number | null][],
-  round?: Pick<RoundResult, 'round' | 'outcome'>,
+  round?: Pick<RoundResult, 'round' | 'outcome' | 'points'>,
 ): Promise<void> {
   const players = await PlayerModel.insertMany(
     ratings.map(([member]) => ({
@@ -187,6 +187,7 @@ describe('members routes', () => {
         await createTournament({ number: 2, date: '2025-10-01' }, [[absent, 1500]], {
           round: 1,
           outcome: 'forfeit',
+          points: 0,
         });
 
         const response = await request(app).get('/v1/public/members');
