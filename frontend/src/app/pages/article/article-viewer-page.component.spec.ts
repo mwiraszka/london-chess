@@ -30,7 +30,12 @@ import {
 } from '@app/store/articles';
 import { AuthState } from '@app/store/auth';
 import { ImagesState, initialState as imagesInitialState } from '@app/store/images';
-import { closedDialogRef, isAdminControlsConfig, query } from '@app/utils';
+import {
+  articleDescription,
+  closedDialogRef,
+  isAdminControlsConfig,
+  query,
+} from '@app/utils';
 
 import { ArticleViewerPageComponent } from './article-viewer-page.component';
 
@@ -190,9 +195,7 @@ describe('ArticleViewerPageComponent', () => {
       expect(updateTitleSpy).toHaveBeenCalledTimes(1);
       expect(updateDescriptionSpy).toHaveBeenCalledTimes(1);
       expect(updateTitleSpy).toHaveBeenCalledWith(mockArticle.title);
-      expect(updateDescriptionSpy).toHaveBeenCalledWith(
-        mockArticle.body.slice(0, 197) + '...',
-      );
+      expect(updateDescriptionSpy).toHaveBeenCalledWith(articleDescription(mockArticle));
     });
   });
 

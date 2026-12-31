@@ -128,6 +128,7 @@ export type {
   MarkdownTableColumn,
   MarkdownTableRow,
 } from './markdown/split-markdown-tables.util';
+export { articleDescription, stripArticleMarkdown } from './markdown/article-text.util';
 
 export { pageOf } from './pagination/page-of.util';
 export { pageRowCount } from './pagination/page-row-count.util';

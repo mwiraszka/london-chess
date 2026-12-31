@@ -41,7 +41,7 @@
     {
       "src": "assets/icons/safari-pinned-tab.svg",
       "sizes": "128x128",
-      "type": "image/svg"
+      "type": "image/svg+xml"
     }
   ]
 }
