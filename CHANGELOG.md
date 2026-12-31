@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Let a second click on a column of the members table reverse its order
+- Show each player's score beside their name when replaying a game
+- Make the site easier to use with a keyboard or a screen reader
+- Describe articles more clearly in search results
 
 ## [v6.12.1] - 2026-12-19
 
