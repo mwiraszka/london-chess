@@ -227,7 +227,7 @@ test.describe('managing tournaments', () => {
     const standings = page.getByRole('table', { name: 'Standings' });
     await expect(bodyRows(standings).first()).toContainText(PROFILE);
     await expect(
-      standings.getByRole('link', { name: /^Won with white against/ }),
+      standings.getByRole('link', { name: /: Won with white against/ }),
     ).toHaveAttribute('href', /\/game-archives\/[0-9a-f]{24}$/);
 
     const deleted = await request.delete(`${API}/tournaments/${number}`, {

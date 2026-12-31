@@ -19,6 +19,10 @@ lcc-pgn-viewer {
     }
   }
 
+  .lpv__moves index {
+    color: var(--color-neutral-400);
+  }
+
   .lpv__pane {
     .lpv__fbt {
       padding: 8px;

@@ -5,6 +5,7 @@ import {
   MATCH,
   PROFILE_MEMBER,
   RAPID,
+  RECENT,
   TOURNAMENTS,
   UPCOMING,
 } from './seed';
@@ -26,10 +27,11 @@ test.describe('tournaments', () => {
     await page.goto('/tournaments');
 
     const rows = tournamentRows(page);
-    await expect(rows).toHaveCount(TOURNAMENTS.length + 1);
+    await expect(rows).toHaveCount(TOURNAMENTS.length + 2);
     await expect(rows.first()).toContainText(UPCOMING.name);
     await expect(rows.first()).toContainText('Upcoming');
-    await expect(rows.nth(1)).toContainText(CHAMPIONSHIP.name);
+    await expect(rows.nth(1)).toContainText(RECENT.tournament.name);
+    await expect(rows.nth(2)).toContainText(CHAMPIONSHIP.name);
     await expect(rows.last()).toContainText(MATCH.name);
     await expect(rows.filter({ hasText: CHAMPIONSHIP.name })).toContainText(
       'Round robin',
@@ -51,7 +53,7 @@ test.describe('tournaments', () => {
 
     await page.getByRole('button', { name: 'Clear filters' }).click();
 
-    await expect(tournamentRows(page)).toHaveCount(TOURNAMENTS.length + 1);
+    await expect(tournamentRows(page)).toHaveCount(TOURNAMENTS.length + 2);
 
     await filterBy(page, 'Time control', RAPID.timeControl);
 
@@ -83,7 +85,7 @@ test.describe('tournaments', () => {
     );
     await expect(runnerUp).toContainText('3½');
 
-    await runnerUp.getByRole('link', { name: /^Drew with black against/ }).click();
+    await runnerUp.getByRole('link', { name: /: Drew with black against/ }).click();
 
     await expect(page).toHaveURL(/\/game-archives\/[0-9a-f]{24}$/);
     await expect(page.locator('main').getByRole('heading', { level: 2 })).toContainText(

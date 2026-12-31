@@ -89,4 +89,24 @@ describe('MetaAndTitleService', () => {
       expect(metaService.updateTag).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('updateUrl', () => {
+    const canonicalLinks = () => document.querySelectorAll('link[rel="canonical"]');
+
+    afterEach(() => canonicalLinks().forEach(link => link.remove()));
+
+    it('should name one address for the page, without its query or fragment', () => {
+      service.updateUrl('/members');
+      service.updateUrl('/game-archives?year=1998#games');
+
+      expect(canonicalLinks()).toHaveLength(1);
+      expect(canonicalLinks()[0].getAttribute('href')).toBe(
+        'https://londonchess.ca/game-archives',
+      );
+      expect(metaService.updateTag).toHaveBeenLastCalledWith({
+        property: 'og:url',
+        content: 'https://londonchess.ca/game-archives',
+      });
+    });
+  });
 });

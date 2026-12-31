@@ -270,7 +270,7 @@
     @if (cell.result.gameId) {
       <a
         class="crosstable__round lcc-link"
-        [attr.aria-label]="cell.description"
+        [attr.aria-label]="cell.label + ': ' + cell.description"
         [eaTooltip]="cell.description"
         [routerLink]="['/game-archives', cell.result.gameId]">
         {{ cell.label }}

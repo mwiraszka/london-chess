@@ -40,6 +40,7 @@ import { GIT_BRANCH_NAME } from '@app/constants/git-branch.generated';
 import { Event } from '@app/models';
 import {
   AuthDrawerService,
+  MetaAndTitleService,
   RefreshService,
   ScrollPositionService,
   TouchEventsService,
@@ -128,7 +129,9 @@ export class AppComponent implements OnInit, AfterViewInit {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly _document = inject<Document>(DOCUMENT);
+  private readonly metaAndTitleService = inject(MetaAndTitleService);
   private readonly refreshService = inject(RefreshService);
+  private readonly router = inject(Router);
   private readonly scrollPositionService = inject(ScrollPositionService);
   private readonly store = inject(Store);
   private readonly touchEventsService = inject(TouchEventsService);
@@ -139,7 +142,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   // A link answers at once, even while the page it leads to is still on its way
   protected readonly isNavigating = toSignal(
-    inject(Router).events.pipe(
+    this.router.events.pipe(
       filter(
         event =>
           event instanceof NavigationStart ||
@@ -168,6 +171,15 @@ export class AppComponent implements OnInit, AfterViewInit {
   public ngOnInit(): void {
     this.touchEventsService.listenForTouchEvents();
     this.authDrawerService.listenForLinks();
+
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ urlAfterRedirects }) =>
+        this.metaAndTitleService.updateUrl(urlAfterRedirects),
+      );
 
     this.viewModel$ = combineLatest([
       this.store.select(AppSelectors.selectIsDarkMode),

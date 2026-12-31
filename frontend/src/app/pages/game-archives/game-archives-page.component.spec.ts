@@ -524,7 +524,8 @@ describe('GameArchivesPageComponent', () => {
         '.ea-data-table__body .ea-data-table__row-link',
       );
 
-      expect(links).toHaveLength(3 * 7);
+      // Every column but the two players, who link to their own profiles
+      expect(links).toHaveLength(3 * 5);
       expect(links[0].attributes['href']).toBe(`/game-archives/${MOCK_GAMES[1].id}`);
     });
 

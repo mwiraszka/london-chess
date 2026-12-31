@@ -56,6 +56,7 @@ function toEventRows(events: Event[]): EventRow[] {
 }
 
 type CellTemplate = TemplateRef<DataTableCellContext<EventRow>>;
+type HeaderTemplate = TemplateRef<{ $implicit: DataTableColumn<EventRow> }>;
 type PlaceholderTemplate = TemplateRef<{
   $implicit: DataTableColumn<EventRow>;
   index: number;
@@ -99,6 +100,7 @@ export class EventsTableComponent {
   private readonly deletion = inject(DeletionService);
 
   private readonly dateCell = viewChild.required<CellTemplate>('dateCell');
+  private readonly entryHeader = viewChild.required<HeaderTemplate>('entryHeader');
   private readonly entryCell = viewChild.required<CellTemplate>('entryCell');
   private readonly datePlaceholder =
     viewChild.required<PlaceholderTemplate>('datePlaceholder');
@@ -138,6 +140,7 @@ export class EventsTableComponent {
       key: 'events',
       label: '',
       width: '100%',
+      headerTemplate: this.entryHeader(),
       cellTemplate: this.entryCell(),
       placeholderTemplate: this.entryPlaceholder(),
     },

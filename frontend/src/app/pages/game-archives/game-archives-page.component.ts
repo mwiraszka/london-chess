@@ -256,7 +256,13 @@ export class GameArchivesPageComponent implements OnInit {
     }
     return [
       { key: 'date', label: 'Date', sortable: true, cellTemplate: cells.date },
-      { key: 'whiteName', label: 'White', sortable: true, cellTemplate: cells.white },
+      {
+        key: 'whiteName',
+        label: 'White',
+        sortable: true,
+        cellTemplate: cells.white,
+        rowLink: false,
+      },
       {
         key: 'result',
         label: 'Result',
@@ -264,7 +270,13 @@ export class GameArchivesPageComponent implements OnInit {
         align: 'center',
         cellTemplate: cells.result,
       },
-      { key: 'blackName', label: 'Black', sortable: true, cellTemplate: cells.black },
+      {
+        key: 'blackName',
+        label: 'Black',
+        sortable: true,
+        cellTemplate: cells.black,
+        rowLink: false,
+      },
       { key: 'event', label: 'Event', sortable: true, cellTemplate: cells.event },
       { key: 'opening', label: 'Opening', sortable: true, cellTemplate: cells.opening },
       {

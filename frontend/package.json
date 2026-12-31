@@ -1,6 +1,6 @@
 {
   "name": "lcc-frontend",
-  "version": "6.12.1",
+  "version": "6.13.0",
   "description": "Frontend for the London Chess Club website, built with Angular",
   "author": "Michal Wiraszka",
   "repository": {
@@ -29,7 +29,7 @@
     "lint": "eslint 'src/**'"
   },
   "dependencies": {
-    "@angular/cdk": "22.3.4",
+    "@angular/cdk": "22.3.6",
     "@angular/common": "22.3.4",
     "@angular/compiler": "22.3.4",
     "@angular/core": "22.3.4",
@@ -37,7 +37,7 @@
     "@angular/platform-browser": "22.3.4",
     "@angular/router": "22.3.4",
     "@clerk/clerk-js": "6.50.6",
-    "@eagami/ui": "5.118.0",
+    "@eagami/ui": "5.135.0",
     "@googlemaps/js-api-loader": "2.1.3",
     "@ngrx/effects": "22.0.1",
     "@ngrx/entity": "22.0.1",
@@ -45,15 +45,15 @@
     "@ngrx/router-store": "22.0.1",
     "@ngrx/store": "22.0.1",
     "@ngrx/store-devtools": "22.0.1",
-    "@sentry/angular": "11.28.0",
+    "@sentry/angular": "11.30.0",
     "lichess-pgn-viewer": "2.4.5",
     "lodash-es": "4.18.1",
-    "marked": "18.4.2",
+    "marked": "18.4.5",
     "moment-timezone": "0.6.6",
     "ng2-pdf-viewer": "10.4.0",
     "ngx-markdown": "22.0.0",
     "papaparse": "5.7.2",
-    "read-excel-file": "9.3.29",
+    "read-excel-file": "9.3.34",
     "remove-markdown": "0.8.4",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
@@ -73,11 +73,11 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-perfectionist": "5.14.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
   },
   "pnpm": {
@@ -117,10 +117,11 @@
       "katex@>=0.11.0 <0.18.2": ">=0.18.2",
       "source-map-js@>=1.0.0 <1.2.2": ">=1.2.2",
       "zod@<4.6.6": "^4.6.6",
-      "minimatch@<11.0.10": "^11.0.10",
+      "minimatch@<11.0.25": "^11.0.25",
       "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1",
       "terser@>=5.0.0 <5.51.3": "^5.51.3",
       "css-what@<8.1.0": "^8.1.0",
+      "domutils@>=4.0.0 <4.1.0": "^4.1.0",
       "semver@>=6.0.0 <6.3.2": "^6.3.2",
       "semver@>=7.0.0 <7.8.6": "^7.8.6"
     },

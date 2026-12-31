@@ -40,6 +40,60 @@
   max-width: var(--lcc-width--narrow);
 }
 
+// A block of its own drops the space the template leaves around its text
+.members__rating-change-header {
+  display: inline-block;
+}
+
+// Every digit takes the same width, so the figures line up under each other
+.members__rating-change {
+  font-variant-numeric: tabular-nums;
+}
+
+.members__rating-change-icon {
+  @include icon-size(12px);
+
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+// Wide enough for a sign and three digits. Each number starts right after its symbol, so
+// the symbols line up under each other with no gap beside a short number
+.members__rating-change-value {
+  display: inline-block;
+  width: 4ch;
+  text-align: left;
+}
+
+// Takes the symbol's place, so a dash sits in line with the symbols
+.members__rating-change-none {
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  text-align: center;
+}
+
+.members__rating-change-icon--up {
+  color: var(--lcc-rating-up);
+}
+
+.members__rating-change-icon--down {
+  color: var(--lcc-rating-down);
+  transform: rotate(180deg);
+}
+
+.members__rating-change-icon--level {
+  color: var(--lcc-rating-level);
+}
+
+// The library's triangle is only an outline
+.members__rating-change-icon--up,
+.members__rating-change-icon--down {
+  ::ng-deep path {
+    fill: currentColor;
+  }
+}
+
 // An inactive member reads in italics with an asterisk after the name
 .members__name--inactive {
   font-style: italic;

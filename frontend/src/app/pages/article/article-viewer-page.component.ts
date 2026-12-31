@@ -26,6 +26,7 @@ import { DeletionService, MetaAndTitleService } from '@app/services';
 import { ArticlesActions, ArticlesSelectors } from '@app/store/articles';
 import { AuthSelectors } from '@app/store/auth';
 import { ImagesSelectors } from '@app/store/images';
+import { articleDescription } from '@app/utils';
 
 @Component({
   selector: 'lcc-article-viewer-page',
@@ -106,10 +107,8 @@ export class ArticleViewerPageComponent implements OnInit {
         if (!article) {
           return;
         }
-        const articlePreview =
-          article.body.length > 197 ? article.body.slice(0, 197) + '...' : article.body;
         this.metaAndTitleService.updateTitle(article.title);
-        this.metaAndTitleService.updateDescription(articlePreview);
+        this.metaAndTitleService.updateDescription(articleDescription(article));
       }),
       map(
         ([

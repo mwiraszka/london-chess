@@ -34,6 +34,12 @@ import {
   setOtherNames,
 } from '../services/other-names.service';
 import {
+  YearAgoRatings,
+  findMembersByRatingChange,
+  findYearAgoRatings,
+  ratingChangeOf,
+} from '../services/rating-changes.service';
+import {
   linkPlayersToMembers,
   releasePlayers,
   unlinkPlayers,
@@ -54,6 +60,7 @@ import {
   AdminMember,
   AdminProfile,
   LinkedMemberRecord,
+  Listed,
   MEMBER_PROFILE_PROJECTION,
   MemberProfile,
   PUBLIC_MEMBER_PROJECTION,
@@ -98,14 +105,18 @@ interface RatingsUpdateResult {
   unnotifiedMembers: UnnotifiedMember[];
 }
 
-function toResponse(scope: Scope): (record: MemberRecord) => PublicMember | AdminMember {
-  return scope === 'public' ? toPublicMember : toAdminMember;
+function toListedMember(scope: Scope, yearAgoRatings: YearAgoRatings) {
+  const toMember = scope === 'public' ? toPublicMember : toAdminMember;
+  return (record: MemberRecord): Listed<PublicMember | AdminMember> => ({
+    ...toMember(record),
+    ratingChange: ratingChangeOf(record, yearAgoRatings),
+  });
 }
 
 export function getMembers(scope: Scope) {
   return async (
     req: Request,
-    res: Response<ApiPaginatedResponse<PublicMember | AdminMember>>,
+    res: Response<ApiPaginatedResponse<Listed<PublicMember | AdminMember>>>,
   ): Promise<void> => {
     try {
       const query = buildPaginationQuery<Member>(
@@ -119,10 +130,21 @@ export function getMembers(scope: Scope) {
       // IDs vary in length, so they only order correctly compared as numbers
       const isIdSort = ['fideId', 'cfcId'].includes(sortField);
 
+      const yearAgoRatings = await findYearAgoRatings();
+
       let records: MemberRecord[];
       let filteredCount: number;
 
-      if (isRatingSort) {
+      if (sortField === 'ratingChange') {
+        [records, filteredCount] = await Promise.all([
+          findMembersByRatingChange(
+            query,
+            scope === 'public' ? PUBLIC_MEMBER_PROJECTION : null,
+            yearAgoRatings,
+          ),
+          MemberModel.countDocuments(query.filter),
+        ]);
+      } else if (isRatingSort) {
         const { [sortField]: sortOrder, ...tiebreakers } = query.sort;
         const numericField = `${sortField}Numeric`;
         const pipeline: PipelineStage[] = [
@@ -205,7 +227,7 @@ export function getMembers(scope: Scope) {
 
       res.status(200).json({
         data: {
-          items: records.map(toResponse(scope)),
+          items: records.map(toListedMember(scope, yearAgoRatings)),
           filteredCount,
           totalCount,
         },
@@ -221,14 +243,15 @@ export function getMembers(scope: Scope) {
 export function getWidestMembers(scope: Scope) {
   return async (
     _req: Request,
-    res: Response<ApiResponse<(PublicMember | AdminMember)[]>>,
+    res: Response<ApiResponse<Listed<PublicMember | AdminMember>[]>>,
   ): Promise<void> => {
     try {
+      const yearAgoRatings = await findYearAgoRatings();
       const records = await MemberModel.find(
-        { _id: { $in: await widestMemberIds(scope) } },
+        { _id: { $in: await widestMemberIds(scope, yearAgoRatings) } },
         scope === 'public' ? PUBLIC_MEMBER_PROJECTION : null,
       ).lean<MemberRecord[]>();
-      res.status(200).json({ data: records.map(toResponse(scope)) });
+      res.status(200).json({ data: records.map(toListedMember(scope, yearAgoRatings)) });
     } catch (error) {
       res.status(500).json({ message: `Unknown error: ${error}` });
     }

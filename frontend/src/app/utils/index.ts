@@ -11,6 +11,7 @@ export {
   timeControlMinutes,
 } from './chess/crosstable.util';
 export { chessAccountUrl } from './chess/chess-account-url.util';
+export { formatRatingChange } from './chess/format-rating-change.util';
 export { getChessAccounts } from './chess/get-chess-accounts.util';
 export { getLichessAnalysisUrl } from './chess/get-lichess-analysis-url.util';
 export { getNewPeakRating } from './chess/get-new-peak-rating.util';
@@ -127,6 +128,7 @@ export type {
   MarkdownTableColumn,
   MarkdownTableRow,
 } from './markdown/split-markdown-tables.util';
+export { articleDescription, stripArticleMarkdown } from './markdown/article-text.util';
 
 export { pageOf } from './pagination/page-of.util';
 export { pageRowCount } from './pagination/page-row-count.util';

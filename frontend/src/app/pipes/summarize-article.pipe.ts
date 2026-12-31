@@ -1,6 +1,6 @@
-import removeMd from 'remove-markdown';
-
 import { Pipe, PipeTransform } from '@angular/core';
+
+import { stripArticleMarkdown } from '@app/utils';
 
 @Pipe({
   name: 'summarizeArticle',
@@ -15,23 +15,7 @@ export class SummarizeArticlePipe implements PipeTransform {
       return this.getResultTablePreview(markdown);
     }
 
-    return this.stripMarkdown(markdown);
-  }
-
-  private stripMarkdown(markdown: string): string {
-    return removeMd(
-      markdown
-        .replace(/^#{1,6}\s+.+$/gm, '')
-        .replace(/^[ \t]*[-*]\s+/gm, '\uE001')
-        .replace(/{{{[^}]+}}}(?:\(\(\([^)]+\)\)\))?(?:<<<.*?>>>)?/gs, ''),
-    )
-      .replace(/\|--/g, '')
-      .replace(/\|/g, '')
-      .replace(/&#39;/g, "'")
-      .replace(/\n/g, ' ')
-      .replace(/\s*\uE001/g, '<br>\u2022 ')
-      .replace(/^<br>/, '')
-      .trim();
+    return stripArticleMarkdown(markdown);
   }
 
   private getResultTablePreview(body: string): string {

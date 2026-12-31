@@ -67,8 +67,26 @@
   </url>
 
   <url>
-    <loc>https://londonchess.ca/login</loc>
+    <loc>https://londonchess.ca/tournaments</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://londonchess.ca/regional-clubs</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://londonchess.ca/website-changelog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
+    <loc>https://londonchess.ca/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

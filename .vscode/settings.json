@@ -26,7 +26,8 @@
     "titleBar.activeForeground": "#15202b",
     "titleBar.inactiveBackground": "#608ea999",
     "titleBar.inactiveForeground": "#15202b99",
-    "statusBar.inactiveBackground": "#608ea9"
+    "statusBar.inactiveBackground": "#608ea9",
+    "modernActivityBarItem.activeForeground": "#15202b"
   },
   "peacock.color": "#608ea9",
   "python.terminal.activateEnvironment": false

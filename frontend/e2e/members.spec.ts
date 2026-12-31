@@ -135,6 +135,85 @@ test.describe('members', () => {
     await expect(memberRows(page).first()).toContainText(first);
   });
 
+  test('shows how each rating moved over twelve months, and sorts by it', async ({
+    page,
+  }) => {
+    const heading = page.getByRole('columnheader', { name: '12-month change' });
+    const change = (key: string) => {
+      const { firstName, lastName } = [RIVAL_MEMBER, ...OTHER_MEMBERS].find(
+        member => member.key === key,
+      )!;
+      return memberRow(page, firstName, lastName).locator('.members__rating-change');
+    };
+    await page.goto('/members');
+
+    await expect(change('brennan')).toHaveText('+62');
+    await expect(change('rowan')).toHaveText('\u221221');
+    await expect(change('okafor')).toHaveText('0');
+    await expect(
+      memberRow(page, CITY_CHAMPION.firstName, CITY_CHAMPION.lastName).getByText('-', {
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    const symbolEdges = await memberRows(page)
+      .locator('.members__rating-change-icon')
+      .evaluateAll(icons =>
+        icons.map(icon => Math.round(icon.getBoundingClientRect().left)),
+      );
+    expect(symbolEdges.length).toBeGreaterThan(2);
+    expect(new Set(symbolEdges).size).toBe(1);
+
+    await heading.getByText('12M').hover();
+
+    await expect(page.getByRole('tooltip')).toHaveText('12-month change');
+
+    await heading.getByRole('button').click();
+
+    await expect(heading).toHaveAttribute('aria-sort', 'descending');
+    await expect(memberRows(page).first()).toContainText('+62');
+
+    await heading.getByRole('button').click();
+
+    await expect(heading).toHaveAttribute('aria-sort', 'ascending');
+    await expect(memberRows(page).first()).toContainText('\u221221');
+  });
+
+  for (const [viewport, size] of [
+    ['desktop', { width: 1280, height: 800 }],
+    ['phone', { width: 390, height: 844 }],
+  ] as const) {
+    test(`keeps every column in place as the 12-month change is sorted on a ${viewport}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const table = page.getByRole('table', { name: 'Members' });
+      const placeholders = table.locator('.ea-data-table__row--placeholder');
+      const columns = () =>
+        table.getByRole('columnheader').evaluateAll(cells =>
+          cells.map(cell => {
+            const { left, width } = cell.getBoundingClientRect();
+            return [left, width];
+          }),
+        );
+      await page.goto('/members');
+      await expect(memberRows(page).first()).toContainText(CITY_CHAMPION.lastName);
+      const sort = table
+        .getByRole('columnheader', { name: '12-month change' })
+        .getByRole('button');
+      await sort.scrollIntoViewIfNeeded();
+      const before = await columns();
+
+      for (const first of ['+62', '\u221221']) {
+        await sort.click();
+        await expect(memberRows(page).first()).toContainText(first);
+        await expect(placeholders).toHaveCount(0);
+
+        expect(await columns()).toEqual(before);
+      }
+    });
+  }
+
   test('links members with a profile to it', async ({ page }) => {
     await page.goto('/members');
 

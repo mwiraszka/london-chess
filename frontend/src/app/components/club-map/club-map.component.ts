@@ -14,18 +14,22 @@ import { GoogleMapsService } from '@app/services';
 @Component({
   selector: 'lcc-club-map',
   template: `
+    <!-- The whole map is the link, laid over it, so the map's own controls are kept out of
+         reach and its text out of the link's name -->
+    <div
+      class="frame"
+      inert>
+      <div
+        #mapContainer
+        class="map"
+        [id]="club().id + '-location'">
+      </div>
+    </div>
     <a
       [attr.aria-label]="'Open ' + club().name + ' in Google Maps (opens in a new tab)'"
       [href]="club().mapUrl"
       rel="noopener noreferrer"
       target="_blank">
-      <!-- The whole map is the link, so the map's own controls are kept out of reach -->
-      <div
-        #mapContainer
-        class="map"
-        inert
-        [id]="club().id + '-location'">
-      </div>
     </a>
   `,
   styles: `
@@ -43,19 +47,25 @@ import { GoogleMapsService } from '@app/services';
 
     // Out of the flow, filling the frame the card gives it, so nothing the map draws
     // inside, even for a moment while it sets up, can change the card's height
+    .frame,
     a {
       position: absolute;
       inset: 0;
+    }
+
+    // Its own stacking context, so nothing the map stacks can rise above the link
+    .frame {
+      z-index: 0;
+    }
+
+    a {
+      z-index: 1;
     }
 
     .map {
       width: 100%;
       height: 100%;
       border-radius: var(--radius-sm);
-
-      ::ng-deep .gm-style > div {
-        cursor: pointer !important;
-      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

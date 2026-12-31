@@ -23,6 +23,7 @@
           [class.contender__body--second]="side === 'second'">
           <ea-dropdown
             placeholder="Choose a member"
+            [aria-label]="sideLabels[side] + ' member'"
             [clearable]="true"
             [disabled]="profilesStatus() === 'loading'"
             [options]="options()[side]"

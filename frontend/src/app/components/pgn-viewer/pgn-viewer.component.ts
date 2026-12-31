@@ -52,9 +52,11 @@ export class PgnViewerComponent {
 
   private render(game: Game, container: HTMLElement): void {
     this.controlsObserver.disconnect();
-    container.replaceChildren();
+    // The viewer swaps the element it is given for its own
+    const mount = document.createElement('div');
+    container.replaceChildren(mount);
 
-    LichessPgnViewer(container, {
+    LichessPgnViewer(mount, {
       initialPly: 1,
       orientation: 'white',
       pgn: this.pgn(),
@@ -71,6 +73,12 @@ export class PgnViewerComponent {
     };
     label('bottom', playerName(game.white), scores.white);
     label('top', playerName(game.black), scores.black);
+
+    // The moves scroll, so the keyboard needs a way in to them
+    const moves = container.querySelector('.lpv__moves');
+    moves?.setAttribute('aria-label', 'Moves');
+    moves?.setAttribute('role', 'region');
+    moves?.setAttribute('tabindex', '0');
 
     const controls = container.querySelector<HTMLElement>('.lpv__controls');
     if (controls) {

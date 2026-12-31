@@ -4,10 +4,12 @@ import {
   DataTableSortState,
   EmptyStateComponent,
   FilterXIconComponent,
+  MinusIconComponent,
   PAGE_SIZE_ALL,
   PaginatorComponent,
   PaginatorState,
   TooltipDirective,
+  TriangleIconComponent,
   TrophyIconComponent,
 } from '@eagami/ui';
 
@@ -38,6 +40,7 @@ import { FormatDatePipe, HighlightPipe, RatingLabelPipe } from '@app/pipes';
 import { DeletionService } from '@app/services';
 import {
   chessAccountUrl,
+  formatRatingChange,
   getInitials,
   isCityChampion,
   pageRowCount,
@@ -53,6 +56,7 @@ export interface MemberRow {
   firstName: string;
   lastName: string;
   rating: number;
+  ratingChange: number | null;
   peakRating: number;
   city: string;
   chessComUsername: string;
@@ -76,6 +80,7 @@ function toMemberRow(member: Member, number: number): MemberRow {
     firstName: member.firstName,
     lastName: member.lastName,
     rating: ratingSortValue(member.rating),
+    ratingChange: member.ratingChange ?? null,
     peakRating: ratingSortValue(member.peakRating),
     city: member.city,
     chessComUsername: member.chessComUsername,
@@ -92,7 +97,7 @@ function toMemberRow(member: Member, number: number): MemberRow {
 }
 
 // The columns whose highest value comes first when they are first sorted
-const DESCENDING_FIRST: string[] = ['rating', 'peakRating'];
+const DESCENDING_FIRST: string[] = ['rating', 'ratingChange', 'peakRating'];
 
 // The site each account column links to, by the field it shows
 const ACCOUNT_PLATFORMS: Partial<Record<string, RatingPlatform>> = {
@@ -103,6 +108,7 @@ const ACCOUNT_PLATFORMS: Partial<Record<string, RatingPlatform>> = {
 };
 
 type CellTemplate = TemplateRef<{ $implicit: MemberRow; value: unknown }>;
+type HeaderTemplate = TemplateRef<{ $implicit: DataTableColumn<MemberRow> }>;
 
 @Component({
   selector: 'lcc-members-table',
@@ -114,12 +120,14 @@ type CellTemplate = TemplateRef<{ $implicit: MemberRow; value: unknown }>;
     EmptyStateComponent,
     FormatDatePipe,
     HighlightPipe,
+    MinusIconComponent,
     NgTemplateOutlet,
     PaginatorComponent,
     RatingLabelPipe,
     RouterLink,
     SafeModeNoticeComponent,
     TooltipDirective,
+    TriangleIconComponent,
     TrophyIconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -144,12 +152,17 @@ export class MembersTableComponent {
   private readonly firstNameCell = viewChild.required<CellTemplate>('firstNameCell');
   private readonly lastNameCell = viewChild.required<CellTemplate>('lastNameCell');
   private readonly ratingCell = viewChild.required<CellTemplate>('ratingCell');
+  private readonly ratingChangeHeader =
+    viewChild.required<HeaderTemplate>('ratingChangeHeader');
+  private readonly ratingChangeCell =
+    viewChild.required<CellTemplate>('ratingChangeCell');
   private readonly peakRatingCell = viewChild.required<CellTemplate>('peakRatingCell');
   private readonly highlightCell = viewChild.required<CellTemplate>('highlightCell');
   private readonly dateCell = viewChild.required<CellTemplate>('dateCell');
   private readonly accountCell = viewChild.required<CellTemplate>('accountCell');
 
   protected readonly emptyIcon = FilterXIconComponent;
+  protected readonly formatRatingChange = formatRatingChange;
   protected readonly getInitials = getInitials;
   protected readonly isCityChampion = isCityChampion;
   protected readonly pageSizes = PAGE_SIZES;
@@ -220,6 +233,16 @@ export class MembersTableComponent {
         sortable: true,
         align: 'right',
         cellTemplate: this.ratingCell(),
+      },
+      {
+        key: 'ratingChange',
+        label: '12-month change',
+        // As narrow as its content, leaving the spare room to the other columns
+        width: '1%',
+        sortable: true,
+        align: 'right',
+        headerTemplate: this.ratingChangeHeader(),
+        cellTemplate: this.ratingChangeCell(),
       },
       {
         key: 'peakRating',
@@ -311,7 +334,8 @@ export class MembersTableComponent {
 
   public onSorted({ column }: DataTableSortState): void {
     const options = this.options();
-    const sortBy = column as keyof Member;
+    // The table names no column when the one sorted descending is clicked again
+    const sortBy = (column || options.sortBy) as keyof Member;
     const sortOrder =
       options.sortBy === sortBy
         ? options.sortOrder === 'asc'
