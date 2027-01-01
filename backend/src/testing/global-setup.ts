@@ -6,7 +6,9 @@ let replSet: MongoMemoryReplSet | undefined;
 // A replica set rather than a single server, since image uploads and bulk member
 // updates run in transactions
 export async function setup(project: TestProject): Promise<void> {
-  replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  replSet = await MongoMemoryReplSet.create({
+    replSet: { count: 1, args: ['--nounixsocket'] },
+  });
   project.provide('mongoUri', replSet.getUri());
 }
 
