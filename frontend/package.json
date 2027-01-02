@@ -1,6 +1,6 @@
 {
   "name": "lcc-frontend",
-  "version": "6.13.0",
+  "version": "6.13.1",
   "description": "Frontend for the London Chess Club website, built with Angular",
   "author": "Michal Wiraszka",
   "repository": {
@@ -37,7 +37,7 @@
     "@angular/platform-browser": "22.3.4",
     "@angular/router": "22.3.4",
     "@clerk/clerk-js": "6.50.6",
-    "@eagami/ui": "5.135.0",
+    "@eagami/ui": "5.142.0",
     "@googlemaps/js-api-loader": "2.1.3",
     "@ngrx/effects": "22.0.1",
     "@ngrx/entity": "22.0.1",
@@ -53,7 +53,7 @@
     "ng2-pdf-viewer": "10.4.0",
     "ngx-markdown": "22.0.0",
     "papaparse": "5.7.2",
-    "read-excel-file": "9.3.34",
+    "read-excel-file": "9.3.35",
     "remove-markdown": "0.8.4",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
@@ -72,7 +72,7 @@
     "@types/papaparse": "5.5.3",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
-    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-perfectionist": "5.15.0",
     "globals": "17.15.1",
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
@@ -107,7 +107,7 @@
       "js-yaml@<4.2.0": ">=4.2.0",
       "vite@>=7.0.0 <=7.3.4": ">=7.3.5",
       "vite@>=8.3.0 <=8.3.2": "^8.3.3",
-      "ws@<8.23.0": "^8.23.0",
+      "ws@<8.23.4": "^8.23.4",
       "@hono/node-server@<1.19.15": "^1.19.15",
       "immutable@>=5.0.0 <5.1.8": ">=5.1.8",
       "brace-expansion@>=2.0.0 <2.1.7": "^2.1.7",
